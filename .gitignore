@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# Raw / captured image data (do not commit)
+# ---------------------------------------------------------------------------
+data/
+captures/
+captures_axis/
+captures_processed/
+new/
+origin_marked/
+
+# ---------------------------------------------------------------------------
+# Calibration-precision research experiment (kept out of the core-code repo)
+# ---------------------------------------------------------------------------
+标定精度研究实验/
+文献/
+Demo/
+
+# ---------------------------------------------------------------------------
+# Build artifacts and binaries
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+bin/
+*.dll
+*.exe
+*.lib
+*.obj
+*.o
+*.pdb
+*.exp
+*.zip
+*.whl
+*.pdf
+*.log
+*.aux
+*.toc
+*.out
+
+# ---------------------------------------------------------------------------
+# Root-level debug / result images and run logs
+# ---------------------------------------------------------------------------
+_new_x_1_*.png
+new_translation_calibration.png
+lm_run*.txt
+new_calib_run*.txt
+new_lm_run.txt
+telecentric_math_guide.*
+calibrate_world_before_lm.py
+枢轴标定/_test_write.png
+
+# ---------------------------------------------------------------------------
+# OS / editor
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

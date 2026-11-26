@@ -1,0 +1,776 @@
+{
+  "format_version": 2,
+  "generated_at": "2026-11-24 19:00:40",
+  "description": "三轴步进平台 + 双远心相机的世界坐标系标定结果",
+  "method": "centroid_displacement_and_stereo_rotation",
+  "method_note": "只用相机内参和两台相机的相对旋转 R32，不使用标定板位姿，因此标定板在三轴数据与相机标定时姿态不同也不影响结果。每一步取 49 点质心，由两台相机的质心位移联立解出三维位移。文件名序号是拍摄序号，相邻两张之间电机走 100 步；拟合时自变量用“拍摄序号 × motor_steps_per_capture”，因此 axes 里的 step_mm_per_step 是每个电机步的位移。",
+  "assumption": "相机固定，标定板随平台移动；平台每走 100 个电机步停稳后 LL/LR 各拍一张；平台运动时标定板不发生转动",
+  "units": {
+    "length": "mm",
+    "pixel": "px",
+    "step": "motor step",
+    "angle": "deg",
+    "capture_index": "相邻拍摄序号相差 100 motor steps"
+  },
+  "source": {
+    "calib_json": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\calibration_result.json",
+    "ll_key": "c2",
+    "lr_key": "c3",
+    "frame": "camera2"
+  },
+  "cameras": {
+    "c2": {
+      "role": "LL",
+      "alpha_px_per_mm": 524.7523615372568,
+      "beta_px_per_mm": 527.5160696112129,
+      "gamma_px_per_mm": 1.7060158993288006,
+      "k1_pixel": 1.308663393373753e-08,
+      "k2_pixel": -3.984875791656601e-14,
+      "u0": 512.0,
+      "v0": 384.0,
+      "pixel_size_mm": 0.00375
+    },
+    "c3": {
+      "role": "LR",
+      "alpha_px_per_mm": 524.7585383807749,
+      "beta_px_per_mm": 525.3596872799121,
+      "gamma_px_per_mm": 0.23570408548327873,
+      "k1_pixel": -2.024475527900645e-09,
+      "k2_pixel": 4.124993004229165e-15,
+      "u0": 512.0,
+      "v0": 384.0,
+      "pixel_size_mm": 0.00375
+    }
+  },
+  "stereo": {
+    "R_c2_to_c3": [
+      [
+        0.09926068588202798,
+        9.89786287612282e-05,
+        -0.9950614586252751
+      ],
+      [
+        -0.018509495130952455,
+        0.9998271584740271,
+        -0.0017469309516682046
+      ],
+      [
+        0.9948892977754994,
+        0.018591486787873864,
+        0.09924536155805838
+      ]
+    ],
+    "t_c2_to_c3_mm": [
+      0.5987323024668647,
+      -0.1265398453474271,
+      0.41369061554708275
+    ],
+    "rotation_angle_deg": 84.30881819811813,
+    "translation_note": "t 由参考点质心确定：P_c3 = R_c2_to_c3 @ P_c2 + t。t 的第三分量受远心深度不可观测的规范约束，取 0；改变它只会让所有世界点沿相机2 光轴整体平移，不影响轴方向"
+  },
+  "pixel_to_world_procedure": [
+    "1. LL 像素 (u2,v2)：去畸变得 (x2,y2)，Xc2=(x2-gamma2*y2/beta2)/alpha2，Yc2=y2/beta2；",
+    "2. LR 像素 (u3,v3)：同理得 (Xc3,Yc3)；",
+    "3. 解 P_cam2=(X,Y,Z)：X=Xc2, Y=Yc2，R32[0,:]@P_cam2+t[0]=Xc3，R32[1,:]@P_cam2+t[1]=Yc3 （4 个方程最小二乘）；",
+    "4. P_world = world_from_camera_raw @ (P_cam2 - origin_camera_mm)。"
+  ],
+  "config": {
+    "x_dir": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\x",
+    "y_dir": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y",
+    "z_dir": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z",
+    "board_nx": 7,
+    "board_ny": 7,
+    "pitch_mm": 0.125,
+    "motor_steps_per_capture": 100,
+    "steps_per_axis": 5,
+    "groups_per_axis": 5,
+    "reference_axis": "x",
+    "reference_group": "",
+    "reference_step": null,
+    "origin_depth_mm": 0.0,
+    "axis_signs": {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    }
+  },
+  "reference_point": {
+    "camera_frame": "camera2",
+    "axis": "x",
+    "group": "g1",
+    "step": 0,
+    "motor_position": 0,
+    "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures_processed\\x\\g1\\LL_0.png",
+    "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\x\\g1\\LR_0.jpg",
+    "definition": "7x7 点阵质心；奇数网格的质心正好落在中心圆点上",
+    "centroid_camera2_mm": [
+      -0.41879126297159863,
+      0.1592304057777856
+    ],
+    "centroid_camera3_mm": [
+      0.557178554870124,
+      0.04041465364690084
+    ],
+    "origin_camera2_mm": [
+      -0.41879126297159863,
+      0.1592304057777856,
+      0.0
+    ],
+    "origin_depth_gauge_mm": 0.0,
+    "origin_note": "远心相机看不到沿光轴的平移；原点在相机2 光轴方向的位置是不可观测量，按与 calibration_result.json 中 tz=0 相同的约定取 origin_depth_gauge_mm",
+    "stereo_translation_c2_to_c3_mm": [
+      0.5987323024668647,
+      -0.1265398453474271,
+      0.41369061554708275
+    ],
+    "self_check_reconstruction_error_mm": 3.7853558335037716e-16,
+    "board_tilt_deg_captures": {
+      "ll": 33.374330818704934,
+      "lr": 56.76204960577955
+    },
+    "board_tilt_deg_calibration": {
+      "ll": 40.81177995900666,
+      "lr": 46.13735660222676
+    }
+  },
+  "axes": {
+    "x": {
+      "direction_camera": [
+        0.022753877059297906,
+        -0.9995599841895058,
+        -0.019028901330487652
+      ],
+      "step_mm_per_step": 0.00019631094598888222,
+      "step_mm_per_capture": 0.019631094598888222,
+      "motor_steps_per_capture": 100,
+      "step_mm_std": 0.0,
+      "direction_scatter_deg": 0.0,
+      "line_rms_mm": 0.0005788897441618582,
+      "board_rotation_max_deg": 0.01726371295095973,
+      "groups": [
+        {
+          "group": "g1",
+          "direction_camera": [
+            0.022753877059297906,
+            -0.9995599841895058,
+            -0.019028901330487652
+          ],
+          "step_mm_per_step": 0.00019631094598888222,
+          "step_mm_per_capture": 0.019631094598888222,
+          "line_rms_mm": 0.0005788897441618582,
+          "board_rotation_max_deg": 0.01726371295095973,
+          "scale_drift_max": 0.00021251598202076671,
+          "steps": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "step_data": [
+            {
+              "step": 0,
+              "motor_position": 0,
+              "displacement_camera_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "stereo_residual_mm": 0.0,
+              "board_rotation_deg": [
+                -1.1358516116159798e-15,
+                1.9524120929605512e-14
+              ],
+              "scale": [
+                1.0,
+                1.0000000000000002
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures_processed\\x\\g1\\LL_0.png",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\x\\g1\\LR_0.jpg"
+            },
+            {
+              "step": 1,
+              "motor_position": 100,
+              "displacement_camera_mm": [
+                -0.00026877041225959727,
+                -0.019041204400805596,
+                -0.0014025122282206037
+              ],
+              "stereo_residual_mm": 0.00014956485800034252,
+              "board_rotation_deg": [
+                0.01726371295095973,
+                0.005702424515945147
+              ],
+              "scale": [
+                1.0001195571378294,
+                0.9998918494745253
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures_processed\\x\\g1\\LL_1.png",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\x\\g1\\LR_1.jpg"
+            },
+            {
+              "step": 2,
+              "motor_position": 200,
+              "displacement_camera_mm": [
+                -1.5182951880102372e-05,
+                -0.03887043294126037,
+                -0.0011373651192311193
+              ],
+              "stereo_residual_mm": 0.0005530866316463143,
+              "board_rotation_deg": [
+                0.01074210844639449,
+                -0.00028963687663887734
+              ],
+              "scale": [
+                1.0001562791587395,
+                0.9999355104714521
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures_processed\\x\\g1\\LL_2.png",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\x\\g1\\LR_2.jpg"
+            },
+            {
+              "step": 3,
+              "motor_position": 300,
+              "displacement_camera_mm": [
+                0.0004995451539835042,
+                -0.058637638347014166,
+                -0.00133312172422715
+              ],
+              "stereo_residual_mm": 0.0009002187947286566,
+              "board_rotation_deg": [
+                0.003292485097131779,
+                0.008838263166824317
+              ],
+              "scale": [
+                1.0001654526441601,
+                0.9998368335615252
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures_processed\\x\\g1\\LL_3.png",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\x\\g1\\LR_3.jpg"
+            },
+            {
+              "step": 4,
+              "motor_position": 400,
+              "displacement_camera_mm": [
+                0.0018492597820911976,
+                -0.07831406606133273,
+                -0.0019024860626552925
+              ],
+              "stereo_residual_mm": 0.00117183267822374,
+              "board_rotation_deg": [
+                -0.002496459605801485,
+                -0.0028908515257767995
+              ],
+              "scale": [
+                1.0002125159820208,
+                0.9999251406180281
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures_processed\\x\\g1\\LL_4.png",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\x\\g1\\LR_4.jpg"
+            }
+          ],
+          "skipped": []
+        }
+      ]
+    },
+    "y": {
+      "direction_camera": [
+        -0.8750182160531959,
+        -0.033875390091483756,
+        0.48290328174618213
+      ],
+      "step_mm_per_step": 0.0001989933357648659,
+      "step_mm_per_capture": 0.01989933357648659,
+      "motor_steps_per_capture": 100,
+      "step_mm_std": 0.0,
+      "direction_scatter_deg": 0.0,
+      "line_rms_mm": 0.0006283030775656269,
+      "board_rotation_max_deg": 0.026980345040330766,
+      "groups": [
+        {
+          "group": "g1",
+          "direction_camera": [
+            -0.8750182160531959,
+            -0.033875390091483756,
+            0.48290328174618213
+          ],
+          "step_mm_per_step": 0.0001989933357648659,
+          "step_mm_per_capture": 0.01989933357648659,
+          "line_rms_mm": 0.0006283030775656269,
+          "board_rotation_max_deg": 0.026980345040330766,
+          "scale_drift_max": 0.0005717422068353128,
+          "steps": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "step_data": [
+            {
+              "step": 0,
+              "motor_position": 0,
+              "displacement_camera_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "stereo_residual_mm": 0.0,
+              "board_rotation_deg": [
+                -3.372752245579103e-14,
+                6.196977991548932e-15
+              ],
+              "scale": [
+                1.0000000000000002,
+                0.9999999999999994
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LL_0.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LR_0.jpg"
+            },
+            {
+              "step": 1,
+              "motor_position": 100,
+              "displacement_camera_mm": [
+                -0.01867356097387305,
+                -0.0011650142262585768,
+                0.009440672349645582
+              ],
+              "stereo_residual_mm": 2.2542554820587705e-05,
+              "board_rotation_deg": [
+                -0.005787135142031862,
+                -0.026980345040330766
+              ],
+              "scale": [
+                0.9998502427532893,
+                0.9998513855592522
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LL_1.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LR_1.jpg"
+            },
+            {
+              "step": 2,
+              "motor_position": 200,
+              "displacement_camera_mm": [
+                -0.03624488459320163,
+                -0.0020178554046620945,
+                0.018573326519112705
+              ],
+              "stereo_residual_mm": 0.00011182522856455103,
+              "board_rotation_deg": [
+                -0.008688239786017226,
+                -0.017129640586469035
+              ],
+              "scale": [
+                0.9996055397327589,
+                0.9998124808608384
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LL_2.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LR_2.jpg"
+            },
+            {
+              "step": 3,
+              "motor_position": 300,
+              "displacement_camera_mm": [
+                -0.05349759610600437,
+                -0.002342734615264533,
+                0.029024810140016184
+              ],
+              "stereo_residual_mm": 0.0001761452206055373,
+              "board_rotation_deg": [
+                -0.0056559976632434205,
+                -0.021638664319598388
+              ],
+              "scale": [
+                0.9996374182195759,
+                0.9998366097364063
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LL_3.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LR_3.jpg"
+            },
+            {
+              "step": 4,
+              "motor_position": 400,
+              "displacement_camera_mm": [
+                -0.0704447507665512,
+                -0.0029047918029623254,
+                0.038418913822474775
+              ],
+              "stereo_residual_mm": 0.00010699349989848755,
+              "board_rotation_deg": [
+                -0.017542039422063588,
+                0.004422296703726772
+              ],
+              "scale": [
+                0.9994282577931647,
+                0.9999737848141914
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LL_4.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LR_4.jpg"
+            },
+            {
+              "step": 5,
+              "motor_position": 500,
+              "displacement_camera_mm": [
+                -0.0873726993890459,
+                -0.0036098414241055726,
+                0.04778893281265338
+              ],
+              "stereo_residual_mm": 0.0002828518116484146,
+              "board_rotation_deg": [
+                -0.019490219513663223,
+                -0.006060253824165024
+              ],
+              "scale": [
+                0.9994850806318831,
+                1.000107760454106
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LL_5.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\y\\g1\\LR_5.jpg"
+            }
+          ],
+          "skipped": []
+        }
+      ]
+    },
+    "z": {
+      "direction_camera": [
+        -0.37705128176830716,
+        0.22134309307411648,
+        -0.8993550834154771
+      ],
+      "step_mm_per_step": 8.756063115845488e-05,
+      "step_mm_per_capture": 0.008756063115845487,
+      "motor_steps_per_capture": 100,
+      "step_mm_std": 0.0,
+      "direction_scatter_deg": 0.0,
+      "line_rms_mm": 0.0005242953786432125,
+      "board_rotation_max_deg": 0.0228828178237404,
+      "groups": [
+        {
+          "group": "g1",
+          "direction_camera": [
+            -0.37705128176830716,
+            0.22134309307411648,
+            -0.8993550834154771
+          ],
+          "step_mm_per_step": 8.756063115845488e-05,
+          "step_mm_per_capture": 0.008756063115845487,
+          "line_rms_mm": 0.0005242953786432125,
+          "board_rotation_max_deg": 0.0228828178237404,
+          "scale_drift_max": 0.0001857533782987364,
+          "steps": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "step_data": [
+            {
+              "step": 0,
+              "motor_position": 0,
+              "displacement_camera_mm": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "stereo_residual_mm": 0.0,
+              "board_rotation_deg": [
+                -2.424812467903994e-15,
+                -5.154155257993487e-14
+              ],
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LL_0.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LR_0.jpg"
+            },
+            {
+              "step": 1,
+              "motor_position": 100,
+              "displacement_camera_mm": [
+                -0.003482219610173263,
+                0.002399448972806941,
+                -0.008634249861458776
+              ],
+              "stereo_residual_mm": 5.257961669780517e-05,
+              "board_rotation_deg": [
+                0.006149170317245698,
+                -0.01449713852609151
+              ],
+              "scale": [
+                1.0000062500290063,
+                0.9998339588369561
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LL_1.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LR_1.jpg"
+            },
+            {
+              "step": 2,
+              "motor_position": 200,
+              "displacement_camera_mm": [
+                -0.0070402524190322745,
+                0.004666395000281801,
+                -0.01667447334836051
+              ],
+              "stereo_residual_mm": 6.294524793360292e-05,
+              "board_rotation_deg": [
+                0.00281871251480575,
+                -0.0228828178237404
+              ],
+              "scale": [
+                1.0000186966617117,
+                0.9999692516918156
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LL_2.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LR_2.jpg"
+            },
+            {
+              "step": 3,
+              "motor_position": 300,
+              "displacement_camera_mm": [
+                -0.010070349821778245,
+                0.006398013023988382,
+                -0.024246956003273444
+              ],
+              "stereo_residual_mm": 0.00015200952698549074,
+              "board_rotation_deg": [
+                -0.0025879824637406305,
+                -0.006927841966788072
+              ],
+              "scale": [
+                1.0000139831670383,
+                0.9999091349033589
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LL_3.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LR_3.jpg"
+            },
+            {
+              "step": 4,
+              "motor_position": 400,
+              "displacement_camera_mm": [
+                -0.013213358999566204,
+                0.00769118844047641,
+                -0.03156769629880467
+              ],
+              "stereo_residual_mm": 0.00012989208791965872,
+              "board_rotation_deg": [
+                -0.004854203519706553,
+                -0.0015949123909067826
+              ],
+              "scale": [
+                1.0001543822758323,
+                0.9998142466217013
+              ],
+              "ll_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LL_4.jpg",
+              "lr_image": "C:\\Users\\jack2\\Desktop\\微视觉\\telecentric_calib\\captures\\z\\g1\\LR_4.jpg"
+            }
+          ],
+          "skipped": []
+        }
+      ]
+    }
+  },
+  "frame": {
+    "frame_id": "camera2",
+    "origin_camera_mm": [
+      -0.41879126297159863,
+      0.1592304057777856,
+      0.0
+    ],
+    "raw_axes_camera": {
+      "x": [
+        0.022753877059297906,
+        -0.9995599841895058,
+        -0.019028901330487652
+      ],
+      "y": [
+        -0.8750182160531959,
+        -0.033875390091483756,
+        0.48290328174618213
+      ],
+      "z": [
+        -0.37705128176830716,
+        0.22134309307411648,
+        -0.8993550834154771
+      ]
+    },
+    "camera_from_world_raw": [
+      [
+        0.022753877059297906,
+        -0.8750182160531959,
+        -0.37705128176830716
+      ],
+      [
+        -0.9995599841895058,
+        -0.033875390091483756,
+        0.22134309307411648
+      ],
+      [
+        -0.019028901330487652,
+        0.48290328174618213,
+        -0.8993550834154771
+      ]
+    ],
+    "world_from_camera_raw": [
+      [
+        -0.07872035599000016,
+        -0.9981836687816553,
+        -0.21266288822271262
+      ],
+      [
+        -0.9303422235591492,
+        -0.028470167364970364,
+        0.38303564334456697
+      ],
+      [
+        -0.497876043927427,
+        0.00583307014913434,
+        -0.9017395961188445
+      ]
+    ],
+    "non_orthogonality_deg": {
+      "xy": 0.27280391683233063,
+      "xz": 12.281291077078833,
+      "yz": 6.42328930908819
+    },
+    "det_raw": 0.9707946667008351,
+    "orthonormal_axes_camera": {
+      "x": [
+        -0.02437054004821517,
+        -0.993051536902194,
+        -0.11512915284127206
+      ],
+      "y": [
+        -0.900829734097737,
+        -0.028122649075488136,
+        0.43326078379467686
+      ],
+      "z": [
+        -0.4334880239904665,
+        0.11427056342368962,
+        -0.8938849877873963
+      ]
+    },
+    "camera_from_world_orthonormal": [
+      [
+        -0.02437054004821517,
+        -0.900829734097737,
+        -0.4334880239904665
+      ],
+      [
+        -0.993051536902194,
+        -0.028122649075488136,
+        0.11427056342368962
+      ],
+      [
+        -0.11512915284127206,
+        0.43326078379467686,
+        -0.8938849877873963
+      ]
+    ],
+    "world_from_camera_orthonormal": [
+      [
+        -0.02437054004821517,
+        -0.993051536902194,
+        -0.11512915284127206
+      ],
+      [
+        -0.900829734097737,
+        -0.028122649075488136,
+        0.43326078379467686
+      ],
+      [
+        -0.4334880239904665,
+        0.11427056342368962,
+        -0.8938849877873963
+      ]
+    ],
+    "orthonormalization_correction_deg": {
+      "x": 6.146788712446273,
+      "y": 3.2231310492351204,
+      "z": 6.946164477221987
+    },
+    "det_orthonormal": 1.0000000000000007,
+    "sign_flipped_for_right_handed": false,
+    "world_from_camera_4x4_raw": [
+      [
+        -0.07872035599000016,
+        -0.9981836687816553,
+        -0.21266288822271262,
+        0.12597379331423572
+      ],
+      [
+        -0.9303422235591492,
+        -0.028470167364970364,
+        0.38303564334456697,
+        -0.38508587849805576
+      ],
+      [
+        -0.497876043927427,
+        0.00583307014913434,
+        -0.9017395961188445,
+        -0.20943493936644722
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "world_from_camera_4x4_orthonormal": [
+      [
+        -0.02437054004821517,
+        -0.993051536902194,
+        -0.11512915284127206,
+        0.14791782993309802
+      ],
+      [
+        -0.900829734097737,
+        -0.028122649075488136,
+        0.43326078379467686,
+        -0.3727816412413244
+      ],
+      [
+        -0.4334880239904665,
+        0.11427056342368962,
+        -0.8938849877873963,
+        -0.19973634523244038
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "matrix_layout": "3x3 矩阵行优先；camera_from_world_* 的列是世界 x/y/z 轴在相机2 相机坐标系中的方向。P_world = world_from_camera @ (P_camera2 - origin)"
+  },
+  "quality": {
+    "n_groups": {
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "n_steps": 16,
+    "max_stereo_residual_ratio": 0.015347712135460408,
+    "max_line_rms_mm": 0.0006283030775656269,
+    "max_board_rotation_deg": 0.026980345040330766,
+    "max_direction_scatter_deg": 0.0,
+    "max_step_mm_std": 0.0,
+    "max_nonorthogonality_deg": 12.281291077078833,
+    "max_orthonormalization_correction_deg": 6.946164477221987,
+    "n_skipped_positions": 0,
+    "warnings": [
+      "三轴最大不正交=12.281deg > 1.0deg；原始轴和正交化轴会给出不同结果，注意选用哪一套",
+      "标定板倾角与相机标定时不同：LL 本次 33.37deg，相机标定时 40.81deg。v2 已不依赖板位姿，此警告只是提醒‘标定板被重新装过’，旧版算法在这种情况下会失效",
+      "标定板倾角与相机标定时不同：LR 本次 56.76deg，相机标定时 46.14deg。v2 已不依赖板位姿，此警告只是提醒‘标定板被重新装过’，旧版算法在这种情况下会失效",
+      "轴 x 只找到 1 组，单组最多 5 个有效拍摄位置；配置期望 5 组/5 个位置。重复性统计会偏弱",
+      "轴 y 只找到 1 组，单组最多 6 个有效拍摄位置；配置期望 5 组/5 个位置。重复性统计会偏弱",
+      "轴 z 只找到 1 组，单组最多 5 个有效拍摄位置；配置期望 5 组/5 个位置。重复性统计会偏弱"
+    ]
+  }
+}
